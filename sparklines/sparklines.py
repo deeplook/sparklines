@@ -55,6 +55,8 @@ def sparklines(
     maximum: Optional[float] = None,
     wrap: Optional[int] = None,
     zero: Literal["up", "none"] = "up",
+    group_len: Optional[int] = None,
+    group_sep: Optional[str] = None,
 ) -> list[str]:
     """Return a list of 'sparkline' strings for a given list of input numbers.
 
@@ -63,6 +65,10 @@ def sparklines(
 
     Mixed positive/negative data is automatically split into two rows: upward
     bars for positives on top, downward bars for negatives below.
+
+    Use group_len to group data points and group_sep to separate groups
+    (default ":"). Missing values count towards the group size. Each wrapped
+    line starts a new group.
 
     Examples:
         sparklines([3, 1, 4, 1, 5, 9, 2, 6])
@@ -77,6 +83,13 @@ def sparklines(
     if numbers is None:
         numbers = []
     _validate_num_lines(num_lines)
+    grouping = None
+    if group_len is not None:
+        if not isinstance(group_len, int) or group_len < 1:
+            raise ValueError("group_len must be a positive integer")
+        grouping = (group_len, ":" if group_sep is None else group_sep)
+    elif group_sep is not None:
+        raise ValueError("group_sep requires group_len")
 
     if len(numbers) == 0:
         return [""]
@@ -88,7 +101,7 @@ def sparklines(
     mn, mx = min(filtered), max(filtered)
 
     if mn < 0 < mx:
-        return _render_split(numbers, num_lines, emph, wrap, zero)
+        return _render_split(numbers, num_lines, emph, wrap, zero, grouping)
 
     if mn < 0:
         neg_only: list[Optional[float]] = [
@@ -102,6 +115,7 @@ def sparklines(
             maximum=maximum,
             wrap=wrap,
             inverted=True,
+            grouping=grouping,
         )
 
     return _render_series(
@@ -111,6 +125,7 @@ def sparklines(
         minimum=minimum,
         maximum=maximum,
         wrap=wrap,
+        grouping=grouping,
     )
 
 

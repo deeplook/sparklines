@@ -75,6 +75,30 @@ def test_zero_flag_cli(capsys: pytest.CaptureFixture[str]) -> None:
     assert strip_ansi(lines[1])[3] == " "
 
 
+def test_grouped_multiline_cli(capsys: pytest.CaptureFixture[str]) -> None:
+    """Keep group boundaries aligned across rows, including blank cells."""
+    values = "1 2 3 4 5 6 6 5 4 3 2 1".split()
+    main(["-n", "2", "--grouplen", "4", "--groupsep", "|", *values])
+    assert capsys.readouterr().out == "   ▂|▅██▅|▂   \n▁▄▇█|████|█▇▄▁\n"
+
+
+@pytest.mark.parametrize(
+    "args, message",
+    [
+        (["--grouplen", "0"], "--grouplen must be a positive integer"),
+        (["--groupsep", "|"], "--groupsep requires --grouplen"),
+    ],
+)
+def test_invalid_group_options(
+    args: list[str], message: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Reject a nonpositive group size or a separator without a group size."""
+    with pytest.raises(SystemExit) as exc:
+        main([*args, "1", "2"])
+    assert exc.value.code == 2
+    assert message in capsys.readouterr().err
+
+
 def test_demo_consistency() -> None:
     """Test that demo() output matches the checked-in demo-output fixture."""
     toplevel = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))

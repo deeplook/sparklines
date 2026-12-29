@@ -104,6 +104,19 @@ for line in sparklines([1, 2, 3, 4, 5.0, None, 3, 2, 1], num_lines=2):
 ```
 
 
+### Grouping data points
+
+Use `--grouplen N` to separate groups of N data points. The last group can
+be shorter. The default separator is `:`. Use `--groupsep` to change it.
+
+```console
+$ sparklines --grouplen 4 --groupsep "|" 3 1 4 1 5 9 2 6
+▃▁▄▁|▄█▂▅
+```
+
+In Python, use `sparklines(data, group_len=4, group_sep="|")`. Missing values
+count towards the group size. Grouping restarts on each wrapped line.
+
 ### Mixed and negative datasets
 
 Mixed positive/negative data is split automatically — no flags needed:

@@ -152,8 +152,18 @@ def main(argv: Optional[list[str]] = None) -> None:
     for example daily or weekly.
     """
     p.add_argument("-w", "--wrap", metavar="PERIOD", type=int, help=help_wrap)
+    p.add_argument(
+        "--grouplen", metavar="N", type=int, help="Group each row into N-value blocks."
+    )
+    p.add_argument(
+        "--groupsep", metavar="TEXT", help="Separator between groups (default ':')."
+    )
 
     a = args = p.parse_args(argv)
+    if args.grouplen is not None and args.grouplen < 1:
+        p.error("--grouplen must be a positive integer")
+    if args.groupsep is not None and args.grouplen is None:
+        p.error("--groupsep requires --grouplen")
 
     numbers = args.nums
     if numbers == sys.stdin:
@@ -172,6 +182,8 @@ def main(argv: Optional[list[str]] = None) -> None:
         maximum=a.max,
         wrap=args.wrap,
         zero=a.zero,
+        group_len=args.grouplen,
+        group_sep=args.groupsep,
     ):
         print(line)
 

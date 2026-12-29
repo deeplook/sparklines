@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- Add optional group separators with `--grouplen` and `--groupsep` on the
+  command line and `group_len` and `group_sep` in Python (#9).
 - New example `examples/mac_hardware.py`: a live Textual dashboard showing
   sparklines for Apple Silicon Mac sensors (accelerometer axes, lid angle,
   ambient light, fan speed, display brightness) via the mac-hardware-toys

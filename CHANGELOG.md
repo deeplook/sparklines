@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- Drop support for Python 3.9; Python 3.10 or later is required.
+
 - New example `examples/mac_hardware.py`: a live Textual dashboard showing
   sparklines for Apple Silicon Mac sensors (accelerometer axes, lid angle,
   ambient light, fan speed, display brightness) via the mac-hardware-toys

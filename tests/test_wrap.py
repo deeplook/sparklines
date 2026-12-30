@@ -1,5 +1,7 @@
 """Tests for line-wrapping behaviour, including mixed positive/negative data."""
 
+import pytest
+
 from sparklines import sparklines
 from tests.helpers import strip_ansi
 
@@ -93,3 +95,33 @@ def test_wrap_all_negative_unaffected() -> None:
     res = [strip_ansi(line) for line in sparklines([-1, -2, -3, -4], wrap=2)]
     assert len(res) == 3
     assert res[1] == ""
+
+
+def test_groups_restart_after_wrap() -> None:
+    """Count missing values and keep partial groups on each wrapped line."""
+    res = sparklines([1, None, 8, 1, 8, 4, None], wrap=3, group_len=2)
+    assert res == ["▁ :█", "", "▁█:▄", "", " "]
+
+
+def test_groups_with_inverted_bars() -> None:
+    """Keep ANSI sequences intact on both sides of the baseline."""
+    res = sparklines([1, -1, 2, -2], group_len=2, group_sep=" | ")
+    assert [strip_ansi(line) for line in res] == ["▄  | █ ", " ▄ |  █"]
+
+
+def test_groups_preserve_emphasis_indices() -> None:
+    """Keep the original point index across group and wrap boundaries."""
+    values = [-1, -2, -3, -4, -5, -6]
+    emph = ["red:[5:]"]
+    plain = sparklines(values, wrap=3, emph=emph)
+    grouped = sparklines(values, wrap=3, emph=emph, group_len=2)
+    assert grouped[2].count(":") == 1
+    assert [line.replace(":", "") for line in grouped] == plain
+
+
+def test_invalid_group_options() -> None:
+    """Reject invalid grouping arguments in the Python API."""
+    with pytest.raises(ValueError, match="group_len"):
+        sparklines([1, 2], group_len=-1)
+    with pytest.raises(ValueError, match="group_sep"):
+        sparklines([1, 2], group_sep="|")

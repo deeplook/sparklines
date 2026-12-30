@@ -19,8 +19,26 @@ def _render_row(
     point_base: int,
     inverted: bool,
     emphasized: dict[int, str],
+    grouping: Optional[tuple[int, str]] = None,
 ) -> str:
     """Render one horizontal row of scaled bar values to a string."""
+    if grouping is None:
+        return _render_bars(row_values, point_base, inverted, emphasized)
+
+    size, separator = grouping
+    return separator.join(
+        _render_bars(row_values[i : i + size], point_base + i, inverted, emphasized)
+        for i in range(0, len(row_values), size)
+    )
+
+
+def _render_bars(
+    row_values: list[Optional[int]],
+    point_base: int,
+    inverted: bool,
+    emphasized: dict[int, str],
+) -> str:
+    """Render consecutive bars using their indices in the original series."""
     if inverted:
         return "".join(
             (
@@ -58,6 +76,7 @@ def _render_series(
     maximum: Optional[float] = None,
     wrap: Optional[int] = None,
     inverted: bool = False,
+    grouping: Optional[tuple[int, str]] = None,
 ) -> list[str]:
     """Render a sequence of scaled numbers as a list of sparkline strings."""
     if inverted:
@@ -83,7 +102,7 @@ def _render_series(
         if not inverted:
             multi_values.reverse()
         lines = [
-            _render_row(row_values, point_index, inverted, emphasized)
+            _render_row(row_values, point_index, inverted, emphasized, grouping)
             for row_values in multi_values
         ]
         subgraphs.append(lines)
@@ -117,6 +136,7 @@ def _render_split(
     emph: Optional[list[str]],
     wrap: Optional[int],
     zero: Literal["up", "none"],
+    grouping: Optional[tuple[int, str]] = None,
 ) -> list[str]:
     """Render mixed positive/negative data as stacked up/down sparkline rows."""
     pos, neg, pos_max, neg_max = _partition_series(numbers, zero)
@@ -147,8 +167,12 @@ def _render_split(
         pos_rows = list(reversed(_multi(pos_win, up_rows)))
         neg_rows = _multi(neg_win, down_rows)
         lines = [
-            _render_row(row, point_index, False, emphasized) for row in pos_rows
-        ] + [_render_row(row, point_index, True, emphasized) for row in neg_rows]
+            _render_row(row, point_index, False, emphasized, grouping)
+            for row in pos_rows
+        ] + [
+            _render_row(row, point_index, True, emphasized, grouping)
+            for row in neg_rows
+        ]
         subgraphs.append(lines)
         point_index += len(pos_win)
 

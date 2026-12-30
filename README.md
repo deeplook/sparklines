@@ -181,6 +181,7 @@ This package adds:
 - zero handling (--zero up / --zero none)
 - colour emphasis via --emphasize
 - line wrapping via --wrap
+- grouped values with separators via --grouplen and --groupsep
 
 [Asciinema]: https://asciinema.org
 [Python Package Index]: https://pypi.python.org/pypi/sparklines/

@@ -20,6 +20,9 @@ Sparklines brings Edward Tufte's [sparklines] to your terminal — compact Unico
 
 Positive values work best, but negatives are fully supported: mixed data auto-splits into two rows, all-negative data renders as downward bars (see [Mixed and negative datasets] below). True line-style sparklines would require a dedicated font — out of scope here. We use "▁▂▃▄▅▆▇█" for values and a blank for missing ones.
 
+
+Requires Python 3.10 or later.
+
 ## Use cases
 
 **Finance** — stock price history, daily P&L (bipolar: gains above, losses below), trading volume spikes, bid-ask spread over a session.

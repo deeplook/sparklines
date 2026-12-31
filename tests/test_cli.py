@@ -77,7 +77,7 @@ def test_zero_flag_cli(capsys: pytest.CaptureFixture[str]) -> None:
 
 def test_grouped_multiline_cli(capsys: pytest.CaptureFixture[str]) -> None:
     """Keep group boundaries aligned across rows, including blank cells."""
-    values = "1 2 3 4 5 6 6 5 4 3 2 1".split()
+    values = ["1", "2", "3", "4", "5", "6", "6", "5", "4", "3", "2", "1"]
     main(["-n", "2", "--grouplen", "4", "--groupsep", "|", *values])
     assert capsys.readouterr().out == "   ▂|▅██▅|▂   \n▁▄▇█|████|█▇▄▁\n"
 
@@ -102,7 +102,9 @@ def test_invalid_group_options(
 def test_demo_consistency() -> None:
     """Test that demo() output matches the checked-in demo-output fixture."""
     toplevel = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-    with open(os.path.join(toplevel, "tests", "demo-output")) as stream:
+    with open(
+        os.path.join(toplevel, "tests", "demo-output"), encoding="utf-8"
+    ) as stream:
         exp = stream.read()
     res = demo([])
 
